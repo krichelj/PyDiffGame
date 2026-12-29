@@ -1,27 +1,22 @@
 # Proves this repo's Actions run on XXXXXXX or XXXXX and nowhere else
-# (own-ci-runners skill). Generated: keep `workflows:` naming every other
-# workflow here; the guard itself fails when one is missing.
+# (own-ci-runners skill). Generated: the same file in every repo. A PR run and the
+# six-hourly audit only: a run at the start and end of every other workflow repeated them.
 name: Own runners guard
 
 on:
-  push:
-    branches: ['**']
+  # No push: checks run once, in the pull request (precommit-and-ci, checks-only-in-prs).
   pull_request:
   workflow_dispatch:
   schedule:
     - cron: '23 */6 * * *'
-  workflow_run:
-    workflows: ["Pages", "Upload Python Package", "Tests"]
-    types: [requested, completed]
 
 permissions:
   contents: read
-  actions: write
+  actions: read
 
-# One group per event and subject: a newer push to the same ref replaces a stale
-# check of it, while every other workflow's run keeps a group of its own.
+# A newer push to the same ref replaces a stale check of it.
 concurrency:
-  group: own-runners-guard-${{ github.event_name }}-${{ github.event.workflow_run.id || github.ref }}-${{ github.event.action }}
+  group: own-runners-guard-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
